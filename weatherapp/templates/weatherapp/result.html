@@ -1,0 +1,41 @@
+
+{% extends 'weatherapp/base.html' %}
+{% block content %}
+<div class="row">
+  <div class="col-md-6">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h4>{{ data.city }}</h4>
+        <p class="lead">{{ data.temp }}°C — {{ data.description }}</p>
+        <p>Feels like: {{ data.feels_like }}°C</p>
+        <p>Humidity: {{ data.humidity }}% • Wind: {{ data.wind_speed }} m/s</p>
+        <img src="https://openweathermap.org/img/wn/{{ data.icon }}@2x.png" alt="icon">
+      </div>
+    </div>
+
+    <h5>5-day summary</h5>
+    <div class="row">
+      {% for f in forecast %}
+      <div class="col-md-6 mb-2">
+        <div class="card">
+          <div class="card-body">
+            <strong>{{ f.date }}</strong>
+            <p>{{ f.temp }}°C — {{ f.description }}</p>
+            <img src="https://openweathermap.org/img/wn/{{ f.icon }}.png" alt="icon">
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <a href="{% url 'weatherapp:home' %}" class="btn btn-outline-secondary mt-3">Search again</a>
+  </div>
+
+  <!-- <div class="col-md-6">
+    <div class="card p-3">
+      <h6>Raw response (debug)</h6>
+      <pre style="max-height:400px; overflow:auto;">{{ data.raw|safe }}</pre>
+    </div>
+  </div>
+</div> -->
+{% endblock %}

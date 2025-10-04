@@ -1,0 +1,362 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RealWeather - Professional Weather Forecast</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'weatherapp/css/styles.css' %}">
+  <style>
+    :root {
+      --primary: #0077b6;
+      --secondary: #00b4d8;
+      --accent: #ade8f4;
+      --light: #f8f9fa;
+      --dark: #03045e;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --danger: #e74c3c;
+      --gradient-primary: linear-gradient(135deg, #0077b6, #00b4d8);
+      --gradient-secondary: linear-gradient(135deg, #ade8f4, #90e0ef);
+      --shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+      --shadow-lg: 0 15px 25px rgba(0, 0, 0, 0.15);
+    }
+    
+    /* Keyframe animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: #eaf2f8;
+      color: #333;
+      line-height: 1.6;
+    }
+    
+    /* Glassmorphism Navbar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 0.8rem 0;
+      animation: fadeIn 0.5s ease-out;
+    }
+    
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: var(--dark) !important;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-brand i {
+      margin-right: 10px;
+      font-size: 1.5rem;
+      color: var(--primary);
+    }
+
+    .nav-link {
+        color: #333 !important;
+        font-weight: 500;
+    }
+    
+    main {
+      min-height: calc(100vh - 160px);
+    }
+    
+    /* Glassmorphism Weather Card with enhanced animations */
+    .weather-card {
+      background: rgba(255, 255, 255, 0.6);
+      backdrop-filter: blur(15px);
+      -webkit-backdrop-filter: blur(15px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.4s ease;
+      margin-bottom: 1.5rem;
+      animation: fadeIn 0.8s ease-out forwards;
+    }
+    
+    .weather-card:hover {
+      transform: translateY(-10px) scale(1.02);
+      box-shadow: var(--shadow-lg);
+    }
+    
+    .weather-header {
+      background: var(--gradient-primary);
+      color: white;
+      padding: 1.5rem;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .weather-body {
+      padding: 1.5rem 2rem;
+    }
+    
+    .temperature {
+      font-size: 4rem;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--dark);
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    /* Animated weather icon */
+    .weather-icon i {
+      font-size: 4.5rem;
+      margin: 1rem 0;
+      animation: pulse 4s ease-in-out infinite;
+    }
+    
+    .weather-details {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+    }
+    
+    .detail-item {
+      background: rgba(255, 255, 255, 0.7);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+      transition: background 0.3s ease;
+    }
+
+    .detail-item:hover {
+        background: white;
+    }
+    
+    .detail-item i {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      color: var(--primary);
+    }
+    
+    .forecast-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    
+    /* Staggered animation for forecast days */
+    .forecast-day {
+      background: white;
+      border-radius: 15px;
+      padding: 1.2rem;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+      opacity: 0;
+      transform: translateY(15px);
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+
+    .forecast-day:nth-child(1) { animation-delay: 0.2s; }
+    .forecast-day:nth-child(2) { animation-delay: 0.3s; }
+    .forecast-day:nth-child(3) { animation-delay: 0.4s; }
+    .forecast-day:nth-child(4) { animation-delay: 0.5s; }
+    .forecast-day:nth-child(5) { animation-delay: 0.6s; }
+    
+    /* Redesigned search box */
+    .search-box {
+      max-width: 600px;
+      margin: 0 auto 2.5rem;
+      animation: fadeIn 0.6s ease-out forwards;
+    }
+    
+    .search-box .form-control {
+      border-radius: 50px;
+      padding: 0.85rem 1.75rem;
+      border: 1px solid #ddd;
+      box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .search-box .btn {
+      border-radius: 50px;
+      padding: 0.85rem 1.75rem;
+      background: var(--gradient-primary);
+      border: none;
+      font-weight: 600;
+      transition: all 0.3s ease;
+    }
+
+    .search-box .btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 10px rgba(0, 119, 182, 0.3);
+    }
+    
+    footer {
+      background: var(--dark);
+      color: white;
+      padding: 1.5rem 0;
+      margin-top: 2rem;
+    }
+    
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(0, 119, 182, 0.3);
+      border-radius: 50%;
+      border-top-color: var(--primary);
+      animation: spin 1s ease-in-out infinite;
+    }
+
+  </style>
+</head>
+<body class="bg-light">
+
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="{% url 'weatherapp:home' %}">
+        <i class="fas fa-cloud-sun"></i>Weather Forecast
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'weatherapp:home' %}">Home</a>
+          </li>
+          <li class="nav-item">
+            <!-- <a class="nav-link" href="#">Forecast</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">Maps</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#">About</a>
+          </li> -->
+        </ul>
+      </div>
+    </div>
+  </nav>
+  
+  <main class="container py-5">
+    {% block content %}
+    <!-- Default content with animations -->
+    <div class="text-center py-5">
+      <h1 class="display-4 mb-4" style="animation: fadeIn 0.5s ease-out;">Professional Weather Insights</h1>
+      <p class="lead mb-4" style="animation: fadeIn 0.5s ease-out 0.2s; animation-fill-mode: forwards; opacity: 0;">Get accurate, real-time weather data for any location worldwide.</p>
+      <div class="search-box">
+        <form class="d-flex">
+          <input class="form-control me-2" type="search" placeholder="Enter city name..." aria-label="Search">
+          <button class="btn btn-primary text-white" type="submit">Search</button>
+        </form>
+      </div>
+    </div>
+    
+    <!-- Sample weather card -->
+    <div class="row justify-content-center">
+      <div class="col-lg-8">
+        <div class="weather-card">
+          <div class="weather-header">
+            <h2 class="h4 mb-1">Current Weather</h2>
+            <p class="mb-0"><i class="fas fa-map-marker-alt me-2"></i>New York, US</p>
+          </div>
+          <div class="weather-body">
+            <div class="row align-items-center">
+              <div class="col-md-6 text-center">
+                <div class="temperature">22°C</div>
+                <div class="weather-icon">
+                  <i class="fas fa-sun text-warning"></i>
+                </div>
+                <p class="h5 fw-normal">Sunny</p>
+              </div>
+              <div class="col-md-6">
+                <div class="weather-details">
+                  <div class="detail-item">
+                    <i class="fas fa-wind"></i>
+                    <p class="mb-0">Wind</p>
+                    <p class="h6 mb-0 fw-bold">15 km/h</p>
+                  </div>
+                  <div class="detail-item">
+                    <i class="fas fa-tint"></i>
+                    <p class="mb-0">Humidity</p>
+                    <p class="h6 mb-0 fw-bold">65%</p>
+                  </div>
+                  <div class="detail-item">
+                    <i class="fas fa-temperature-low"></i>
+                    <p class="mb-0">Feels Like</p>
+                    <p class="h6 mb-0 fw-bold">24°C</p>
+                  </div>
+                  <div class="detail-item">
+                    <i class="fas fa-compress-arrows-alt"></i>
+                    <p class="mb-0">Pressure</p>
+                    <p class="h6 mb-0 fw-bold">1015 hPa</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <h4 class="mt-5 mb-3 text-center fw-bold">5-Day Forecast</h4>
+            <div class="forecast-container">
+              <div class="forecast-day">
+                <p class="mb-1 fw-bold">Mon</p>
+                <i class="fas fa-cloud-sun text-primary mb-2" style="font-size: 2.2rem;"></i>
+                <p class="mb-0 fw-bold">24° <span class="fw-normal text-muted">/ 18°</span></p>
+              </div>
+              <div class="forecast-day">
+                <p class="mb-1 fw-bold">Tue</p>
+                <i class="fas fa-cloud text-secondary mb-2" style="font-size: 2.2rem;"></i>
+                <p class="mb-0 fw-bold">23° <span class="fw-normal text-muted">/ 17°</span></p>
+              </div>
+              <div class="forecast-day">
+                <p class="mb-1 fw-bold">Wed</p>
+                <i class="fas fa-sun text-warning mb-2" style="font-size: 2.2rem;"></i>
+                <p class="mb-0 fw-bold">26° <span class="fw-normal text-muted">/ 19°</span></p>
+              </div>
+              <div class="forecast-day">
+                <p class="mb-1 fw-bold">Thu</p>
+                <i class="fas fa-cloud-rain text-info mb-2" style="font-size: 2.2rem;"></i>
+                <p class="mb-0 fw-bold">21° <span class="fw-normal text-muted">/ 16°</span></p>
+              </div>
+              <div class="forecast-day">
+                <p class="mb-1 fw-bold">Fri</p>
+                <i class="fas fa-bolt text-danger mb-2" style="font-size: 2.2rem;"></i>
+                <p class="mb-0 fw-bold">22° <span class="fw-normal text-muted">/ 15°</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endblock %}
+  </main>
+  
+  <footer class="text-center py-4">
+    <div class="container">
+      <small>&copy; 2025 RealWeather • Data from OpenWeatherMap</small>
+      <div class="mt-2">
+        <!-- <a href="#" class="text-light me-3"><i class="fab fa-twitter"></i></a>
+        <a href="#" class="text-light me-3"><i class="fab fa-facebook"></i></a>
+        <a href="#" class="text-light"><i class="fab fa-instagram"></i></a> -->
+      </div>
+    </div>
+  </footer>
+  
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
